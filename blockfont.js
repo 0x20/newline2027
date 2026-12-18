@@ -1,6 +1,6 @@
 // BLOCKFONT — a heavy 5x7 stencil typeface drawn as bars on a canvas.
 // Wide cells, a forward skew and a cut through the middle of every glyph.
-// Used for the signs inside the void (main.js) and the board headings (script.js).
+// Glyph table for the pixel type: the NEWLINE logo in the hexdump (dump.js) and the pink pixel headings (codes.js, PX).
 const BLOCKFONT = (() => {
   const G = {
     "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
@@ -128,5 +128,8 @@ const BLOCKFONT = (() => {
     while (cx < x + w) { const bw = 2 + Math.floor(rnd() * 4); if (rnd() < 0.55) g.fillRect(cx, y, bw, h); cx += bw + 1 + Math.floor(rnd() * 2); }
   }
 
-  return { draw, fit, width, height, cells, hazard, barcode, ROWS };
+  // the 7 rows of a glyph as strings of '#' and '.', null for a space, undefined if unknown
+  function glyph(ch) { return G[ch.toUpperCase()]; }
+
+  return { draw, fit, width, height, cells, glyph, hazard, barcode, ROWS, COLS, GAP, SPACE };
 })();

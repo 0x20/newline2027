@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewLine 2027</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#ececec">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .found { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+        .found h1.px { --cell: 12px; margin-bottom: 28px; }
+        .found .code { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-bottom: 28px; }
+        .found .code canvas { width: 200px; height: 200px; border: 1px solid var(--line); }
+        .found dl { display: grid; grid-template-columns: 6em 1fr; gap: 2px 12px; }
+        .found dt { color: var(--mute); }
+        @media (max-width: 600px) { .found h1.px { --cell: 7px; } }
+    </style>
+</head>
+<body>
+    <main>
+        <section class="s found">
+            <p class="prompt"><span class="ps">~/newline$</span> <span id="cmd">cat</span><b class="cur"></b></p>
+            <h1 class="px" id="head" data-px="404" role="img" aria-label="Not found"></h1>
+            <div class="code" id="code" hidden>
+                <canvas id="mini" width="200" height="200" aria-hidden="true"></canvas>
+                <dl>
+                    <dt>id</dt><dd id="f-id"></dd>
+                    <dt>row</dt><dd id="f-row"></dd>
+                    <dt>col</dt><dd id="f-col"></dd>
+                    <dt>found</dt><dd id="f-found"></dd>
+                </dl>
+            </div>
+            <div class="text">
+                <p class="lead" id="msg">NO SUCH FILE OR DIRECTORY.</p>
+                <p id="sub">That page does not exist.</p>
+                <p class="links"><a class="btn" href="/">[ BACK TO NEWLINE.GENT ]</a> <a class="btn" href="/#code">[ THE CODE ]</a></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script src="/blockfont.js"></script>
+    <script src="/codes.js"></script>
+    <script>
+        (function found() {
+            const path = location.pathname;
+            document.getElementById('cmd').textContent = 'cat ' + path;
+            const i = CODES.fromPath(path);
+            const head = document.getElementById('head');
+            if (i >= 0) {
+                const id = CODES.id(i).toLowerCase();
+                const all = CODES.markFound(i);
+                document.title = `Code ${id} // NewLine 2027`;
+                head.dataset.px = 'CODE ' + id.toUpperCase();
+                head.setAttribute('aria-label', 'Code ' + id);
+                document.getElementById('code').hidden = false;
+                document.getElementById('f-id').textContent = id;
+                document.getElementById('f-row').textContent = String(Math.floor(i / CODES.N)).padStart(2, '0');
+                document.getElementById('f-col').textContent = String(i % CODES.N).padStart(2, '0');
+                document.getElementById('f-found').textContent = `${all.size} / ${CODES.COUNT} on this device`;
+                document.getElementById('msg').textContent = all.size >= CODES.COUNT ? 'ALL 441. YOU ARE DONE. COME SAY HI.' : 'YOU FOUND ONE OF THE 441 CODES.';
+                document.getElementById('sub').textContent = 'Every module of the big code on newline.gent is a code of its own. Keep scanning.';
+                const cv = document.getElementById('mini'), g = cv.getContext('2d');
+                const m = CODES.mini(i), cell = Math.floor(cv.width / (m.length + 4)), off = Math.floor((cv.width - cell * m.length) / 2);
+                g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+                CODES.paint(g, m, off, off, cell * m.length, '#000');
+            }
+            const go = () => PX.renderAll();
+            document.fonts && document.fonts.ready ? document.fonts.ready.then(go) : go();
+        })();
+    </script>
+</body>
+</html>
