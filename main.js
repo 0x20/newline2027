@@ -12,6 +12,8 @@ const UNITS_PER_VH = 22;     // one viewport of scrolling = this many units of f
 const AHEAD = 6.5;           // how far in front of the camera the NEWLINE sign hangs at the top of the page
 const VOID_BEHIND = 0.3;     // how much the whole void is dimmed behind the content (0 = not at all)
 
+const PINK = "#ff2e6e", PAPER = "#ececec";
+
 // ---------------------------------------------------------------- random QR / text signs
 const SIGNS = [
   { qr: "https://newline.gent" },
@@ -45,13 +47,15 @@ function buildAtlas() {
     g.fillStyle = "#fff"; g.fillRect(ox + 14, oy + 14, CELL - 28, CELL - 28);
 
     if (sign.text) {
+      // text signs are pink with black type, like the address bar on the poster
       g.fillStyle = "#000"; g.fillRect(ox + 22, oy + 22, CELL - 44, CELL - 44);
+      g.fillStyle = PINK; g.fillRect(ox + 28, oy + 28, CELL - 56, CELL - 56);
       const lines = sign.text, lh = (CELL - 60) / lines.length;
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#000"; g.textAlign = "center"; g.textBaseline = "middle";
       lines.forEach((ln, k) => {
         let size = Math.min(lh * 0.8, 64);
-        g.font = `bold ${size}px "Courier New", monospace`;
-        while (g.measureText(ln).width > CELL - 64 && size > 14) { size -= 2; g.font = `bold ${size}px "Courier New", monospace`; }
+        g.font = `800 ${size}px "JetBrains Mono", "Courier New", monospace`;
+        while (g.measureText(ln).width > CELL - 64 && size > 14) { size -= 2; g.font = `800 ${size}px "JetBrains Mono", "Courier New", monospace`; }
         g.fillText(ln, ox + CELL / 2, oy + 30 + lh * (k + 0.5));
       });
       return;
@@ -100,8 +104,8 @@ function buildBoardAtlas() {
       const ch = F.fit("2027", 700, 190);
       const tw = F.width("2027", ch), th = F.height(ch);
       const cx = ROW_W / 2 - tw / 2, cy = top + ROW_H / 2 - th / 2;
-      F.hazard(g, 40, cy + 10, cx - 90, th - 20, 22);
-      F.draw(g, "2027", cx, cy, ch, { outline: 10 });
+      F.hazard(g, 40, cy + 10, cx - 90, th - 20, 22, PINK);
+      F.draw(g, "2027", cx, cy, ch, { outline: 10, color: PAPER });
       F.barcode(g, cx + tw + 60, cy + 10, ROW_W - (cx + tw + 60) - 40, th - 20, 27);
       b.frac = (ROW_W - 80) / ROW_W;
       return;
@@ -110,13 +114,13 @@ function buildBoardAtlas() {
       const txt = "HSG // 0X20 // SHOW + TELL // FREE ENTRY";
       const ch = F.fit(txt, 1960, 130);
       const tw = F.width(txt, ch), th = F.height(ch);
-      F.draw(g, txt, ROW_W / 2 - tw / 2, top + ROW_H / 2 - th / 2, ch, { outline: 6, cut: 0, skew: 0.1 });
+      F.draw(g, txt, ROW_W / 2 - tw / 2, top + ROW_H / 2 - th / 2, ch, { outline: 6, cut: 0, skew: 0.1, color: PAPER });
       b.frac = tw / ROW_W;
       return;
     }
     const ch = F.fit(b.text, 1880, 200);
     const tw = F.width(b.text, ch), th = F.height(ch);
-    F.draw(g, b.text, ROW_W / 2 - tw / 2, top + ROW_H / 2 - th / 2, ch, { outline: 12 });
+    F.draw(g, b.text, ROW_W / 2 - tw / 2, top + ROW_H / 2 - th / 2, ch, { outline: 12, color: PINK });
     b.frac = tw / ROW_W;
   });
   const tex = new THREE.CanvasTexture(cv);
@@ -251,4 +255,5 @@ function start({ fragFog, fragHi, vert }) {
   requestAnimationFrame(frame);
 }
 
-loadShaders().then(start, err => { console.error(err); document.body.classList.add("nogl"); });
+Promise.all([loadShaders(), document.fonts ? document.fonts.load('800 40px "JetBrains Mono"').catch(() => {}) : null])
+  .then(([sh]) => start(sh), err => { console.error(err); document.body.classList.add("nogl"); });

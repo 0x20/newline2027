@@ -15,8 +15,8 @@
         cv.style.width = w + 'px'; cv.style.height = h + 'px';
         const g = cv.getContext('2d');
         g.scale(dpr, dpr);
-        g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
-        BLOCKFONT.draw(g, text, ch * 1.2, 3, ch, { color: '#000', cutColor: '#fff', outline: 0, skew: 0.14 });
+        g.fillStyle = '#ff2e6e'; g.fillRect(0, 0, w, h);
+        BLOCKFONT.draw(g, text, ch * 1.2, 3, ch, { color: '#000', cutColor: '#ff2e6e', outline: 0, skew: 0.14 });
         el.setAttribute('aria-label', text);
         el.dataset.blocked = '1';
         el.replaceChildren(cv);
@@ -46,7 +46,7 @@
             const g = cv.getContext('2d');
             g.scale(dpr, dpr);
             g.fillStyle = '#000'; g.fillRect(0, 0, w, hh);
-            BLOCKFONT.draw(g, text, pad, pad / 2, ch, { color: '#fff', cutColor: '#000', outline: 0, skew: 0.14 });
+            BLOCKFONT.draw(g, text, pad, pad / 2, ch, { color: '#ececec', cutColor: '#000', outline: 0, skew: 0.14 });
             el.dataset.blocked = '1';
             el.replaceChildren(cv);
         }

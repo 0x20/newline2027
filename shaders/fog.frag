@@ -25,9 +25,9 @@ void main(){
       luv.x = fract(luv.x + tear*0.08);
       float idx = inf.x;
       vec2 cellUV = (vec2(mod(idx, GRID), floor(idx/GRID)) + luv) / GRID;
-      float m = texture2D(uAtlas, cellUV).r;
+      vec3 m = texture2D(uAtlas, cellUV).rgb;
       float flick = 0.75 + 0.25*step(0.08, h11(floor(uTime*30.0) + inf.y));
-      sigCol = vec3(m) * (1.9*flick);
+      sigCol = glow(m) * (0.86*flick);
       tHit = t; hit = 1.0;
     }
   }
@@ -52,25 +52,24 @@ void main(){
 
   float jit = h12(gl_FragCoord.xy + fract(uTime)*137.0);
   float t = 0.15 + jit*0.25;
-  float T = 1.0, acc = 0.0, Tt = 0.0;
+  float T = 1.0, Tt = 0.0; vec3 acc = vec3(0.0);
   for(int i=0;i<STEPS;i++){
     if (t > tHit || T < 0.02) break;
     if (t >= tTag && Tt == 0.0) Tt = max(T, 0.004);
     vec3 p = ro + rd*t;
     float dens = density(p);
-    vec2 b = beams(p);
-    float light = (0.03 + b.x) * exp(-b.y*2.5);
+    vec4 b = beams(p);
+    vec3 light = (vec3(0.03) + b.rgb) * exp(-b.a*2.5);
     float sl = 0.2 + t*0.05;
     acc += T * dens * light * sl;
     T *= exp(-dens * sl * 0.42);
     t += sl;
   }
   if (tTag < tHit && Tt == 0.0) Tt = max(T, 0.004);
-  float fog = 1.0 - exp(-acc*3.2);
-  vec3 col = vec3(fog) + (0.25 + 0.75*T) * sigCol * hit;
+  vec3 col = 1.0 - exp(-acc*3.2) + (0.25 + 0.75*T) * sigCol * hit;
 
   float inv = step(0.975, h11(floor(uTime*4.0)));
-  col = mix(col, 1.0 - col, inv);
+  col = mix(col, vec3(1.0 - dot(col, vec3(0.333))), inv);   // inverted frame stays grey
 
   float grain = h12(gl_FragCoord.xy + uTime*61.0);
   col = floor(col*9.0 + grain*0.8)/9.0;

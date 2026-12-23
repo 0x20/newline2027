@@ -110,10 +110,10 @@ const BLOCKFONT = (() => {
   function height(cellH) { return cellH * ROWS; }
 
   // marathon furniture
-  function hazard(g, x, y, w, h, stripe = 12) {
+  function hazard(g, x, y, w, h, stripe = 12, color = "#fff") {
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     g.fillStyle = "#000"; g.fillRect(x, y, w, h);
-    g.fillStyle = "#fff";
+    g.fillStyle = color;
     for (let i = -h; i < w + h; i += stripe * 2) {
       g.beginPath(); g.moveTo(x + i, y + h); g.lineTo(x + i + h, y); g.lineTo(x + i + h + stripe, y); g.lineTo(x + i + stripe, y + h); g.closePath(); g.fill();
     }

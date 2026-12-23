@@ -8,6 +8,13 @@ uniform sampler2D uBoard; uniform vec4 uBill[NB]; uniform vec4 uBillInfo[NB]; un
 uniform float uGlitch; uniform float uDim;
 varying vec2 vUv;
 
+// poster palette: pink light, paper-grey light
+const vec3 PINK = vec3(1.0, 0.18, 0.43);
+const vec3 PINK_LIGHT = vec3(1.15, 0.2, 0.5);
+
+// colour stays saturated, white still glows
+vec3 glow(vec3 c){ return c * mix(1.2, 2.2, min(c.r, min(c.g, c.b))); }
+
 float h11(float p){ p=fract(p*0.1031); p*=p+33.33; p*=p+p; return fract(p); }
 float h12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*0.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 float h13(vec3 p3){ p3=fract(p3*0.1031); p3+=dot(p3,p3.zyx+31.32); return fract((p3.x+p3.y)*p3.z); }
@@ -25,11 +32,12 @@ float density(vec3 p){
 
 float lineD(vec3 p, vec3 a, vec3 d){ vec3 q=p-a; return length(q - d*dot(q,d)); }
 
-vec2 beams(vec3 p){
+// rgb = light (beam 0 and the low rim light are pink), a = shadow beams
+vec4 beams(vec3 p){
   const float P = 26.0;
   float cell = floor(p.z/P);
   vec3 q = vec3(p.xy, p.z - (cell+0.5)*P);
-  float L = 0.0, S = 0.0;
+  vec3 L = vec3(0.0); float S = 0.0;
   for(int i=0;i<NBEAM;i++){
     float fi = float(i);
     float r = h11(cell*7.13 + fi*3.7);
@@ -39,13 +47,13 @@ vec2 beams(vec3 p){
     float dist = lineD(q, a, d);
     float flick = 0.7 + 0.3*step(0.2, h11(floor(uTime*24.0) + fi*11.0));
     float b = 0.11/(dist*dist + 0.02) * flick;
-    if (i < 3) L += b; else S += b*0.9;
+    if (i == 0) L += b*PINK_LIGHT; else if (i < 3) L += vec3(b); else S += b*0.9;
   }
   vec3 r1 = vec3(4.5 + sin(uTime*0.3)*1.5, -2.5, 0.0);
   vec3 r2 = vec3(-5.0, 3.0 + cos(uTime*0.21)*1.2, 0.0);
-  float dz = length(p.xy - r1.xy); L += 0.07/(dz*dz + 0.05);
+  float dz = length(p.xy - r1.xy); L += PINK_LIGHT*0.07/(dz*dz + 0.05);
   dz = length(p.xy - r2.xy);       S += 0.05/(dz*dz + 0.05);
-  return vec2(L, S);
+  return vec4(L, S);
 }
 
 // camera ray for this pixel, including the row glitch (identical in both passes)
@@ -72,6 +80,6 @@ float billHit(int i, vec3 ro, vec3 rd, float tHit, out vec3 col, out float t){
   if (m.a < 0.4) return 0.0;
   float flick = 0.8 + 0.2*step(0.06, h11(floor(uTime*28.0) + inf.y));
   float drop = step(0.03, h11(floor(uTime*6.0) + inf.y*3.1));
-  col = m.rgb * 2.2 * flick * drop;
+  col = glow(m.rgb) * flick * drop;
   return 1.0;
 }

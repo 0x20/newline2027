@@ -1,6 +1,13 @@
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
 :root {
-  --mono: "Courier New", Courier, monospace;
-  --hazard: repeating-linear-gradient(-45deg, #fff 0 8px, #000 8px 16px);
+  /* 2027 poster palette */
+  --pink: #ff2e6e;
+  --paper: #ececec;
+  --mono: "JetBrains Mono", "Courier New", Courier, monospace;
+  --hazard: repeating-linear-gradient(-45deg, var(--pink) 0 8px, #000 8px 16px);
   --gutter: clamp(16px, 8vw, 120px);
   --col: 720px;
   --top: 22vh;
@@ -13,14 +20,13 @@ html { scroll-behavior: auto; }
 
 body {
   background: #000;
-  color: #fff;
+  color: var(--paper);
   font-family: var(--mono);
   min-height: 100vh;
   overflow-x: hidden;
-  -webkit-font-smoothing: none;
 }
 
-::selection { background: #fff; color: #000; }
+::selection { background: var(--pink); color: #000; }
 
 .sr {
   position: absolute;
@@ -62,7 +68,7 @@ body {
 .hud b {
   display: inline-block;
   width: 7px; height: 11px;
-  background: #fff;
+  background: var(--pink);
   vertical-align: -1px;
   animation: blink 1s steps(2) infinite;
 }
@@ -90,6 +96,7 @@ main { position: relative; }
   text-transform: uppercase;
 }
 .title span { background: #000; padding: 0.1em 0.3em; }
+.title span:first-child { box-shadow: -8px 0 0 var(--pink); }
 .title span[data-blocked] { padding: 0; }
 .title canvas { display: block; max-width: 100%; height: auto; }
 
@@ -105,7 +112,7 @@ main { position: relative; }
   letter-spacing: 0.35em;
   background: #000;
   padding: 10px 4px;
-  border-left: 4px solid #fff;
+  border-left: 4px solid var(--pink);
 }
 .s[data-label]::after {
   content: "";
@@ -138,7 +145,7 @@ main { position: relative; }
 .scroll-hint i {
   display: block;
   width: 1px; height: 36px;
-  background: #fff;
+  background: var(--pink);
   transform-origin: top;
   animation: drop 1.6s ease-in-out infinite;
 }
@@ -154,7 +161,7 @@ main { position: relative; }
 .r {
   display: inline;
   background: #000;
-  color: #fff;
+  color: var(--paper);
   padding: 0.25em 0.5em;
   line-height: 1.9;
   font-size: clamp(13px, 1.6vw, 16px);
@@ -170,7 +177,7 @@ main { position: relative; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 1.2rem; }
 
 .k {
-  color: #fff;
+  color: var(--pink);
   background: #000;
   text-decoration: none;
   padding: 0.4em 0.6em;
@@ -178,7 +185,7 @@ main { position: relative; }
   font-size: clamp(12px, 1.5vw, 14px);
   white-space: nowrap;
 }
-.k:hover, .k:focus { background: #fff; color: #000; outline: none; }
+.k:hover, .k:focus { background: var(--pink); color: #000; outline: none; }
 
 /* ============================================================ departure board */
 .board {
@@ -194,7 +201,7 @@ main { position: relative; }
   align-items: stretch;
   align-self: flex-start;
   margin-top: 1.2rem;
-  background: #fff;
+  background: var(--pink);
   color: #000;
   font-size: 13px;
   letter-spacing: 0.2em;
@@ -202,7 +209,7 @@ main { position: relative; }
   line-height: 32px;
   padding: 0 10px 0 0;
 }
-.day::before { content: ""; display: block; width: 18px; background: var(--hazard); margin-right: 6px; }
+.day::before { content: ""; display: block; width: 18px; background: repeating-linear-gradient(-45deg, #000 0 4px, transparent 4px 8px); margin-right: 6px; }
 .day canvas { display: block; }
 .board .day:first-child { margin-top: 0; }
 
@@ -217,13 +224,13 @@ main { position: relative; }
   letter-spacing: 0.04em;
 }
 .row .t { flex: 0 0 auto; min-width: 7.5em; opacity: 0.75; font-variant-numeric: tabular-nums; }
-.row .lead { flex: 1 1 24px; min-width: 24px; border-bottom: 1px dotted rgba(255,255,255,0.45); transform: translateY(-0.35em); }
+.row .lead { flex: 1 1 24px; min-width: 24px; border-bottom: 1px dotted rgba(255,46,110,0.55); transform: translateY(-0.35em); }
 .row .n { flex: 0 1 auto; text-align: right; }
-.row .n a { color: #fff; text-decoration: none; }
-.row .n a:hover { background: #fff; color: #000; }
+.row .n a { color: var(--paper); text-decoration: none; }
+.row .n a:hover { background: var(--pink); color: #000; }
 .row .n small { display: block; font-size: 0.8em; opacity: 0.65; letter-spacing: 0.15em; }
 .row .dj { display: block; font-size: 0.85em; opacity: 0.7; }
-.row .dj::before { content: "> "; }
+.row .dj::before { content: "> "; color: var(--pink); }
 .row.status .n { text-align: left; opacity: 0.7; }
 .row.status .n a { text-decoration: underline; }
 
@@ -232,7 +239,7 @@ main { position: relative; }
 #where .board .row .n { text-align: left; }
 #where .board .row .t { text-transform: uppercase; }
 
-.note { font-size: 11px; letter-spacing: 0.2em; color: rgba(255,255,255,0.6); background: #000; padding: 0.5em 0.7em; display: inline-block; max-width: var(--col); }
+.note { font-size: 11px; letter-spacing: 0.2em; color: var(--pink); background: #000; padding: 0.5em 0.7em; display: inline-block; max-width: var(--col); }
 
 /* ============================================================ map */
 .map {
@@ -249,14 +256,17 @@ main { position: relative; }
   content: "[ CLICK TO MOVE MAP ]";
   position: absolute;
   left: 0; top: 0;
-  background: #000;
+  background: var(--pink);
+  color: #000;
   padding: 0.4em 0.6em;
   font-size: 11px;
   letter-spacing: 0.12em;
 }
 .map iframe {
   width: 100%; height: 100%; display: block;
+  filter: grayscale(1) contrast(1.05);
 }
+.map { outline: 4px solid var(--pink); outline-offset: 0; }
 
 /* ============================================================ no WebGL: show the headings in the DOM instead */
 body.nogl .sr {
